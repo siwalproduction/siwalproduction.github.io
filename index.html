@@ -2,184 +2,242 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SIWAL — Archives</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>siwal — selected works</title>
+
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
-  background: #080808;
-  color: #d5d5d5;
-  font-family: monospace;
-  font-size: 13px;
+  background: #090d0a;
+  color: #dce0d3;
+  font-family: Helvetica, Arial, sans-serif;
 }
 
-header {
-  padding: 35px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid #292929;
+.scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
 }
 
-h1 {
-  font-size: 25px;
-  font-weight: normal;
-  letter-spacing: 8px;
-  margin: 0;
+.landscape {
+  position: absolute;
+  inset: -5%;
+  background-size: cover;
+  background-position: center;
+  transition: opacity 1s, transform 2s;
+}
+
+#carriere {
+  background-image: url("carriere.jpg");
+}
+
+#foret {
+  background-image: url("foret.jpg");
+  opacity: 0;
+}
+
+.shadow {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 30%,
+    rgba(0,0,0,.65)
+  );
 }
 
 main {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  min-height: 75vh;
-}
-
-.visual {
+  position: relative;
+  min-height: 100vh;
+  padding: 5vw;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 350px;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
-canvas {
-  width: 100%;
-  max-width: 550px;
+h1 {
+  font-size: clamp(80px, 12vw, 160px);
+  letter-spacing: -.085em;
+  line-height: .85;
+  margin: 0;
+}
+
+header p {
+  font-size: 12px;
+  letter-spacing: 1px;
+  margin-top: 20px;
 }
 
 nav {
-  padding: 60px 40px;
-  border-left: 1px solid #292929;
+  align-self: flex-end;
+  width: 150px;
+  display: grid;
+  gap: 15px;
 }
 
-nav a {
-  display: block;
-  color: #bdbdbd;
-  text-decoration: none;
-  padding: 18px 0;
-  border-bottom: 1px solid #222;
-  transition: color 0.3s;
+button {
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding: 5px 0;
 }
 
-nav a:hover {
+nav button:hover {
   color: white;
+  text-decoration: underline;
 }
 
-section {
-  padding: 35px;
-  border-top: 1px solid #292929;
-}
-
-h2 {
-  font-weight: normal;
-  font-size: 16px;
+#content {
+  font-size: 12px;
+  line-height: 1.8;
+  min-height: 60px;
 }
 
 footer {
-  padding: 35px;
-  color: #777;
-  font-size: 11px;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 20px;
+  font-size: 12px;
 }
 
-@media (max-width: 700px) {
-  main { grid-template-columns: 1fr; }
-  nav { border-left: none; padding: 30px; }
-  header { padding: 25px; }
+.controls {
+  width: min(300px, 100%);
+}
+
+input {
+  width: 100%;
+  accent-color: #9aaa8c;
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+}
+
+@media (max-width: 600px) {
+  main {
+    padding: 25px;
+    min-height: 100svh;
+  }
+
+  nav {
+    margin: 30px 0;
+    width: 135px;
+  }
 }
 </style>
 </head>
+
 <body>
 
-<header>
-  <h1>SIWAL</h1>
-  <span>Independent archive</span>
-</header>
+<div class="scene">
+  <div class="landscape" id="carriere"></div>
+  <div class="landscape" id="foret"></div>
+  <div class="shadow"></div>
+</div>
 
 <main>
-  <div class="visual">
-    <canvas id="art" width="600" height="600"></canvas>
+
+<header>
+  <h1>siwal</h1>
+  <p>selected works & recordings</p>
+</header>
+
+<nav>
+  <button onclick="show(0)">discography</button>
+  <button onclick="show(1)">recordings</button>
+  <button onclick="show(2)">radio</button>
+  <button onclick="show(3)">live</button>
+  <button onclick="show(4)">about</button>
+  <button onclick="show(5)">contact</button>
+
+  <div id="content">
+    Exordium<br>
+    The Sound of Bagheera
   </div>
-
-  <nav>
-    <p>INDEX / 001</p>
-    <a href="#about">01 — About</a>
-    <a href="#recordings">02 — Recordings</a>
-    <a href="#discography">03 — Discography</a>
-    <a href="#radio">04 — Radio</a>
-    <a href="#live">05 — Live</a>
-    <a href="#archives">06 — Archives</a>
-    <a href="#contact">07 — Contact</a>
-  </nav>
-</main>
-
-<section id="about">
-  <h2>01 / About</h2>
-</section>
-
-<section id="recordings">
-  <h2>02 / Recordings</h2>
-</section>
-
-<section id="discography">
-  <h2>03 / Discography</h2>
-</section>
-
-<section id="radio">
-  <h2>04 / Radio</h2>
-</section>
-
-<section id="live">
-  <h2>05 / Live</h2>
-</section>
-
-<section id="archives">
-  <h2>06 / Archives</h2>
-</section>
-
-<section id="contact">
-  <h2>07 / Contact</h2>
-</section>
+</nav>
 
 <footer>
-  SIWAL — Nantes, France
+  <div class="controls">
+    <label for="journey">explore</label>
+    <input id="journey" type="range"
+      min="0" max="100" value="0">
+
+    <div class="actions">
+      <button onclick="move(-10)">← back</button>
+      <button onclick="move(10)">forward →</button>
+    </div>
+  </div>
+
+  <span>Nantes, France</span>
 </footer>
 
+</main>
+
 <script>
-const canvas = document.getElementById("art");
-const ctx = canvas.getContext("2d");
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const cave = document.getElementById("carriere");
+const forest = document.getElementById("foret");
+const slider = document.getElementById("journey");
 
-function draw(time) {
-  const t = time * 0.00015;
-  ctx.clearRect(0, 0, 600, 600);
+let position = 0;
 
-  for (let i = 0; i < 65; i++) {
-    ctx.beginPath();
-    ctx.strokeStyle = "rgba(210,210,210,0.22)";
-    ctx.lineWidth = 0.7;
+function render() {
+  const p = position / 100;
 
-    for (let j = 0; j <= 360; j++) {
-      const a = j * Math.PI / 180;
-      const r = 110 + i * 1.8
-        + 32 * Math.sin(a * 3 + t + i * 0.045)
-        + 15 * Math.cos(a * 5 - t);
+  const transition = Math.max(
+    0, Math.min(1, (p - 0.25) / 0.5)
+  );
 
-      const x = 300 + r * Math.cos(a);
-      const y = 300 + r * Math.sin(a);
+  forest.style.opacity = transition;
 
-      if (j === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
+  cave.style.transform =
+    "scale(" + (1 + p * 0.35) + ")";
 
-    ctx.closePath();
-    ctx.stroke();
-  }
+  forest.style.transform =
+    "scale(" + (1 + p * 0.15) + ")";
 
-  if (!reduced) requestAnimationFrame(draw);
+  cave.style.filter =
+    "brightness(" + (0.85 + p * 0.4) + ")";
 }
 
-requestAnimationFrame(draw);
+function move(amount) {
+  position = Math.max(
+    0, Math.min(100, position + amount)
+  );
+
+  slider.value = position;
+  render();
+}
+
+slider.addEventListener("input", function() {
+  position = Number(this.value);
+  render();
+});
+
+const pages = [
+  "Exordium<br>The Sound of Bagheera",
+  "Selected vinyl recordings",
+  "SIGNAL<br>GIMIC Radio",
+  "Hardware live<br>Ouessant",
+  "DJ, producer & live artist",
+  "Booking / contact"
+];
+
+function show(index) {
+  document.getElementById("content")
+    .innerHTML = pages[index];
+}
+
+render();
 </script>
 
 </body>
