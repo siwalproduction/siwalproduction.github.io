@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIWAL — Archives</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #080808;
+  color: #d5d5d5;
+  font-family: monospace;
+  font-size: 13px;
+}
+
+header {
+  padding: 35px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #292929;
+}
+
+h1 {
+  font-size: 25px;
+  font-weight: normal;
+  letter-spacing: 8px;
+  margin: 0;
+}
+
+main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 75vh;
+}
+
+.visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 350px;
+}
+
+canvas {
+  width: 100%;
+  max-width: 550px;
+}
+
+nav {
+  padding: 60px 40px;
+  border-left: 1px solid #292929;
+}
+
+nav a {
+  display: block;
+  color: #bdbdbd;
+  text-decoration: none;
+  padding: 18px 0;
+  border-bottom: 1px solid #222;
+  transition: color 0.3s;
+}
+
+nav a:hover {
+  color: white;
+}
+
+section {
+  padding: 35px;
+  border-top: 1px solid #292929;
+}
+
+h2 {
+  font-weight: normal;
+  font-size: 16px;
+}
+
+footer {
+  padding: 35px;
+  color: #777;
+  font-size: 11px;
+}
+
+@media (max-width: 700px) {
+  main { grid-template-columns: 1fr; }
+  nav { border-left: none; padding: 30px; }
+  header { padding: 25px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>SIWAL</h1>
+  <span>Independent archive</span>
+</header>
+
+<main>
+  <div class="visual">
+    <canvas id="art" width="600" height="600"></canvas>
+  </div>
+
+  <nav>
+    <p>INDEX / 001</p>
+    <a href="#about">01 — About</a>
+    <a href="#recordings">02 — Recordings</a>
+    <a href="#discography">03 — Discography</a>
+    <a href="#radio">04 — Radio</a>
+    <a href="#live">05 — Live</a>
+    <a href="#archives">06 — Archives</a>
+    <a href="#contact">07 — Contact</a>
+  </nav>
+</main>
+
+<section id="about">
+  <h2>01 / About</h2>
+</section>
+
+<section id="recordings">
+  <h2>02 / Recordings</h2>
+</section>
+
+<section id="discography">
+  <h2>03 / Discography</h2>
+</section>
+
+<section id="radio">
+  <h2>04 / Radio</h2>
+</section>
+
+<section id="live">
+  <h2>05 / Live</h2>
+</section>
+
+<section id="archives">
+  <h2>06 / Archives</h2>
+</section>
+
+<section id="contact">
+  <h2>07 / Contact</h2>
+</section>
+
+<footer>
+  SIWAL — Nantes, France
+</footer>
+
+<script>
+const canvas = document.getElementById("art");
+const ctx = canvas.getContext("2d");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function draw(time) {
+  const t = time * 0.00015;
+  ctx.clearRect(0, 0, 600, 600);
+
+  for (let i = 0; i < 65; i++) {
+    ctx.beginPath();
+    ctx.strokeStyle = "rgba(210,210,210,0.22)";
+    ctx.lineWidth = 0.7;
+
+    for (let j = 0; j <= 360; j++) {
+      const a = j * Math.PI / 180;
+      const r = 110 + i * 1.8
+        + 32 * Math.sin(a * 3 + t + i * 0.045)
+        + 15 * Math.cos(a * 5 - t);
+
+      const x = 300 + r * Math.cos(a);
+      const y = 300 + r * Math.sin(a);
+
+      if (j === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+
+    ctx.closePath();
+    ctx.stroke();
+  }
+
+  if (!reduced) requestAnimationFrame(draw);
+}
+
+requestAnimationFrame(draw);
+</script>
+
+</body>
+</html>
