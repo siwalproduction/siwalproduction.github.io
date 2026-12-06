@@ -905,6 +905,14 @@ import('three/addons/loaders/GLTFLoader.js')
             if(obj.isMesh){
                 obj.castShadow = true;
                 obj.receiveShadow = true;
+              const materials = Array.isArray(obj.material)
+    ? obj.material : [obj.material];
+
+materials.forEach(mat => {
+    if(mat && mat.color){
+        mat.color.multiplyScalar(1.15);
+    }
+});
             }
         });
 
@@ -947,6 +955,10 @@ function playBagheera(name){
     if(!action || action === bagheeraCurrent) return;
 
     action.reset().fadeIn(0.6).play();
+  action.setEffectiveTimeScale(
+    name === 'walk' ? 0.65 : 1
+);
+
 
     if(bagheeraCurrent){
         bagheeraCurrent.fadeOut(0.6);
