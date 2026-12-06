@@ -173,70 +173,165 @@ sky.material.needsUpdate=true;
 
 scene.add(sky);
 
-// NUAGES ORGANIQUES
+// NUAGES VOLUMETRIQUES
 
 const clouds=[];
 
-for(let i=0;i<12;i++){
+const volumeMaterial=new T.ShaderMaterial({
 
-    const cloudCanvas=document.createElement('canvas');
-    cloudCanvas.width=512;
-    cloudCanvas.height=256;
+    transparent:true,
+    depthWrite:false,
+    side:T.BackSide,
 
-    const cc=cloudCanvas.getContext('2d');
+    uniforms:{
+        cloudSeed:{value:0}
+    },
 
-    for(let j=0;j<110;j++){
+    vertexShader:`
+        varying vec3 vPos;
 
-        const x=100+rand()*312;
-        const y=85+rand()*86;
-        const r=12+rand()*48;
+        void main(){
+            vPos=position;
 
-        const g=cc.createRadialGradient(
-            x,y,0,x,y,r
-        );
+            gl_Position=
+                projectionMatrix*
+                modelViewMatrix*
+                vec4(position,1.0);
+        }
+    `,
 
-        g.addColorStop(0,
-            'rgba(175,163,150,0.13)'
-        );
+    fragmentShader:`
+        varying vec3 vPos;
+        uniform float cloudSeed;
 
-        g.addColorStop(0.45,
-            'rgba(115,119,128,0.06)'
-        );
+        float hash(vec3 p){
+            return fract(
+                sin(dot(p,vec3(
+                    127.1,311.7,74.7
+                )))*43758.5453
+            );
+        }
 
-        g.addColorStop(1,
-            'rgba(90,95,110,0)'
-        );
+        float noise3(vec3 p){
 
-        cc.fillStyle=g;
-        cc.fillRect(0,0,512,256);
-    }
+            vec3 i=floor(p);
+            vec3 f=fract(p);
+            f=f*f*(3.0-2.0*f);
 
-    const cloudTexture=new T.CanvasTexture(
-        cloudCanvas
-    );
+            return mix(
+                mix(
+                    mix(hash(i),
+                        hash(i+vec3(1,0,0)),f.x),
+                    mix(hash(i+vec3(0,1,0)),
+                        hash(i+vec3(1,1,0)),f.x),
+                    f.y
+                ),
+                mix(
+                    mix(hash(i+vec3(0,0,1)),
+                        hash(i+vec3(1,0,1)),f.x),
+                    mix(hash(i+vec3(0,1,1)),
+                        hash(i+vec3(1,1,1)),f.x),
+                    f.y
+                ),
+                f.z
+            );
+        }
 
-    cloudTexture.colorSpace=T.SRGBColorSpace;
+        float density(vec3 p){
 
-    const c=new T.Sprite(
-        new T.SpriteMaterial({
-            map:cloudTexture,
-            transparent:true,
-            depthWrite:false,
-            fog:false,
-            opacity:0.35+rand()*0.25
-        })
+            float shape=1.0-length(p*2.0);
+
+            vec3 q=p*5.0+cloudSeed;
+
+            float n=noise3(q)*0.55
+                +noise3(q*2.0)*0.28
+                +noise3(q*4.0)*0.17;
+
+            return smoothstep(
+                0.08,0.45,
+                shape+n*0.85-0.45
+            );
+        }
+
+        void main(){
+
+            vec3 ray=normalize(
+                (viewMatrix*vec4(
+                    cameraPosition,1.0
+                )).xyz
+            );
+
+            vec3 direction=normalize(
+                vPos
+            );
+
+            vec4 result=vec4(0.0);
+
+            for(int i=0;i<40;i++){
+
+                float t=float(i)/39.0;
+
+                vec3 p=vPos-direction*t*1.6;
+
+                float d=density(p);
+
+                float shade=clamp(
+                    0.55+
+                    (d-density(
+                        p+vec3(-0.06,0.08,-0.04)
+                    ))*2.0,
+                    0.0,1.0
+                );
+
+                vec3 color=mix(
+                    vec3(0.16,0.20,0.25),
+                    vec3(0.85,0.70,0.48),
+                    shade
+                );
+
+                float a=d*0.10;
+
+                result.rgb+=
+                    (1.0-result.a)*color*a;
+
+                result.a+=
+                    (1.0-result.a)*a;
+
+                if(result.a>0.96)break;
+            }
+
+            if(result.a<0.015)discard;
+
+            gl_FragColor=vec4(
+                result.rgb/max(result.a,0.001),
+                result.a
+            );
+
+            #include <colorspace_fragment>
+        }
+    `
+});
+
+for(let i=0;i<5;i++){
+
+    const mat=volumeMaterial.clone();
+    mat.uniforms.cloudSeed.value=rand()*100;
+
+    const c=new T.Mesh(
+        new T.BoxGeometry(1,1,1),
+        mat
     );
 
     c.position.set(
-        (rand()-.5)*150,
-        18+rand()*35,
-        -45-rand()*60
+        (rand()-.5)*100,
+        19+rand()*25,
+        -50-rand()*40
     );
 
     c.scale.set(
-        22+rand()*32,
-        7+rand()*9,
-        1
+        24+rand()*18,
+        7+rand()*5,
+        12+rand()*8
     );
 
     scene.add(c);
