@@ -325,43 +325,150 @@ pondShape.absellipse(
 0,0,3.5,2.65,0,Math.PI*2,false,0
 );
 
-const waterUniforms={time:{value:0}};
+const waterUniforms={
+    time:{value:0}
+};
 
 const water=new T.Mesh(
-new T.ShapeGeometry(pondShape,96),
-new T.ShaderMaterial({
-uniforms:waterUniforms,
-vertexShader:`
-varying vec2 v;
-void main(){
-v=position.xy;
-gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-}`,
-fragmentShader:`
-uniform float time;
-varying vec2 v;
-void main(){
 
-float a=sin(v.x*10.+v.y*5.+time*.7);
-float b=sin(v.y*13.-v.x*3.-time*.6);
-float w=pow(max(0.,(a+b)*.5),6.);
+    new T.ShapeGeometry(pondShape,96),
 
-vec3 c=mix(
-vec3(.045,.11,.13),
-vec3(.13,.27,.24),
-.5+.22*a
-);
+    new T.ShaderMaterial({
 
-c=mix(c,vec3(.87,.62,.32),w*.6);
+        uniforms:waterUniforms,
 
-gl_FragColor=vec4(c,1.);
+        transparent:true,
+        depthWrite:false,
 
-}`
-})
+        vertexShader:`
+        
+        varying vec2 v;
+        varying vec3 worldPos;
+
+        void main(){
+
+            v=position.xy;
+
+            worldPos=(
+                modelMatrix*vec4(position,1.0)
+            ).xyz;
+
+            gl_Position=
+                projectionMatrix*
+                modelViewMatrix*
+                vec4(position,1.0);
+
+        }
+        `,
+
+        fragmentShader:`
+
+        uniform float time;
+
+        varying vec2 v;
+        varying vec3 worldPos;
+
+        void main(){
+
+            float a=sin(
+                v.x*8.0+v.y*3.0+time*.65
+            );
+
+            float b=sin(
+                v.y*12.0-v.x*4.0-time*.45
+            );
+
+            float c=sin(
+                v.x*21.0+v.y*17.0+time*.3
+            );
+
+            vec3 N=normalize(vec3(
+                a*.045+c*.012,
+                1.0,
+                b*.035
+            ));
+
+            vec3 V=normalize(
+                cameraPosition-worldPos
+            );
+
+            float fresnel=pow(
+                1.0-clamp(dot(N,V),0.0,1.0),
+                3.0
+            );
+
+            vec3 R=reflect(-V,N);
+
+            vec3 deepWater=vec3(
+                .025,.10,.075
+            );
+
+            vec3 shallowWater=vec3(
+                .09,.23,.14
+            );
+
+            float variation=
+                .5+.5*sin(v.x*1.3+v.y*.9);
+
+            vec3 color=mix(
+                deepWater,
+                shallowWater,
+                variation
+            );
+
+            vec3 skyColor=mix(
+                vec3(.62,.35,.20),
+                vec3(.075,.13,.29),
+                smoothstep(0.0,.8,R.y)
+            );
+
+            color=mix(
+                color,
+                skyColor,
+                fresnel*.8
+            );
+
+            vec3 sunDirection=normalize(
+                vec3(-.8,.18,-.6)
+            );
+
+            float sunlight=pow(
+                max(dot(R,sunDirection),0.0),
+                75.0
+            );
+
+            color+=vec3(
+                1.0,.66,.25
+            )*sunlight*.85;
+
+            float shimmer=pow(
+                max(0.0,(a+b+c)/3.0),
+                7.0
+            );
+
+            color+=vec3(
+                .17,.23,.13
+            )*shimmer*.22;
+
+            float opacity=mix(
+                .76,.97,fresnel
+            );
+
+            gl_FragColor=vec4(
+                color,opacity
+            );
+
+        }
+        `
+
+    })
+
 );
 
 water.rotation.x=-Math.PI/2;
+
 water.position.set(0,.035,-1);
+
 scene.add(water);
 
 // PIERRES AUTOUR DE L'EAU
