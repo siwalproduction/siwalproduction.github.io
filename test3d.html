@@ -161,6 +161,15 @@ skySunDirection.setFromSphericalCoords(
 skyUniforms.sunPosition.value.copy(
     skySunDirection
 );
+sky.material.toneMapped=false;
+
+sky.material.fragmentShader=
+    sky.material.fragmentShader.replace(
+        '#include <tonemapping_fragment>',
+        'gl_FragColor.rgb = vec3(1.0) - exp(-gl_FragColor.rgb * 0.04);'
+    );
+
+sky.material.needsUpdate=true;
 
 scene.add(sky);
 
