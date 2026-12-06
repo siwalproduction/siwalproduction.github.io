@@ -361,7 +361,7 @@ const water=new Water(
 
         waterColor:0x284b32,
 
-        distortionScale:1.8,
+        distortionScale:3.2,
 
         alpha:1.0,
 
@@ -377,7 +377,7 @@ water.position.set(0,.035,-1);
 
 // Taille des ondulations
 
-water.material.uniforms.size.value=2.5;
+water.material.uniforms.size.value=4.5;
 
 // Conservation de l'animation existante
 
@@ -1682,7 +1682,14 @@ gp.needsUpdate=true;
 
 // EAU
 
-waterUniforms.time.value=time;
+waterUniforms.time.value =
+    time*0.85+
+    Math.sin(time*0.35)*0.18;
+
+waterUniforms.distortionScale.value =
+    3.2+
+    Math.sin(time*0.45)*0.55+
+    Math.sin(time*0.19)*0.3;
 
 lilies.forEach((o,i)=>{
 
