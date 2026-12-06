@@ -1266,6 +1266,39 @@ Math.hypot(x-o.x,z-o.z)<o.r+.35
 );
 
 }
+// TEXTURES PHOTOGRAPHIQUES
+
+const loader = new T.TextureLoader();
+
+function applyTexture(file, mat, repeatX, repeatY) {
+
+  loader.load(file, texture => {
+
+    texture.colorSpace = T.SRGBColorSpace;
+    texture.wrapS = T.RepeatWrapping;
+    texture.wrapT = T.RepeatWrapping;
+    texture.repeat.set(repeatX, repeatY);
+
+    texture.anisotropy = Math.min(
+      8,
+      renderer.capabilities.getMaxAnisotropy()
+    );
+
+    mat.color.set(0xffffff);
+    mat.map = texture;
+    mat.bumpMap = texture;
+    mat.bumpScale = 0.08;
+    mat.roughness = 0.95;
+    mat.needsUpdate = true;
+
+  }, undefined, () => {
+    console.warn('Texture indisponible : ' + file);
+  });
+
+}
+
+applyTexture('pierre.jpg', stone, 1, 1);
+applyTexture('sol.jpg', earth, 12, 12);
 
 // ANIMATION GÉNÉRALE
 
