@@ -173,52 +173,74 @@ sky.material.needsUpdate=true;
 
 scene.add(sky);
 
-const cloudCanvas=document.createElement('canvas');
-cloudCanvas.width=512;
-cloudCanvas.height=256;
+// NUAGES ORGANIQUES
 
-const cc=cloudCanvas.getContext('2d');
-
-for(let i=0;i<55;i++){
-
-let x=110+rand()*290;
-let y=85+rand()*80;
-let r=20+rand()*65;
-
-let g=cc.createRadialGradient(x,y,0,x,y,r);
-
-g.addColorStop(0,'rgba(231,177,175,.20)');
-g.addColorStop(1,'rgba(231,177,175,0)');
-
-cc.fillStyle=g;
-cc.fillRect(0,0,512,256);
-
-}
-
-const cloudTexture=new T.CanvasTexture(cloudCanvas);
 const clouds=[];
 
-for(let i=0;i<7;i++){
+for(let i=0;i<12;i++){
 
-const c=new T.Sprite(
-new T.SpriteMaterial({
-map:cloudTexture,
-transparent:true,
-depthWrite:false,
-opacity:.7
-})
-);
+    const cloudCanvas=document.createElement('canvas');
+    cloudCanvas.width=512;
+    cloudCanvas.height=256;
 
-c.position.set(
-(rand()-.5)*100,
-15+rand()*23,
--35-rand()*50
-);
+    const cc=cloudCanvas.getContext('2d');
 
-c.scale.set(32,9,1);
-scene.add(c);
-clouds.push(c);
+    for(let j=0;j<110;j++){
 
+        const x=100+rand()*312;
+        const y=85+rand()*86;
+        const r=12+rand()*48;
+
+        const g=cc.createRadialGradient(
+            x,y,0,x,y,r
+        );
+
+        g.addColorStop(0,
+            'rgba(175,163,150,0.13)'
+        );
+
+        g.addColorStop(0.45,
+            'rgba(115,119,128,0.06)'
+        );
+
+        g.addColorStop(1,
+            'rgba(90,95,110,0)'
+        );
+
+        cc.fillStyle=g;
+        cc.fillRect(0,0,512,256);
+    }
+
+    const cloudTexture=new T.CanvasTexture(
+        cloudCanvas
+    );
+
+    cloudTexture.colorSpace=T.SRGBColorSpace;
+
+    const c=new T.Sprite(
+        new T.SpriteMaterial({
+            map:cloudTexture,
+            transparent:true,
+            depthWrite:false,
+            fog:false,
+            opacity:0.35+rand()*0.25
+        })
+    );
+
+    c.position.set(
+        (rand()-.5)*150,
+        18+rand()*35,
+        -45-rand()*60
+    );
+
+    c.scale.set(
+        22+rand()*32,
+        7+rand()*9,
+        1
+    );
+
+    scene.add(c);
+    clouds.push(c);
 }
 
 // LUMIÈRE
