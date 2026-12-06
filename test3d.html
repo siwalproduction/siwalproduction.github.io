@@ -331,16 +331,56 @@ const {Water}=await import(
 
 // Texture des micro-ondulations
 
-const waterNormals=new T.TextureLoader().load(
-    'https://cdn.jsdelivr.net/npm/three@0.160.1/examples/textures/waternormals.jpg',
-    function(texture){
+const normalSize = 128;
 
-        texture.wrapS=T.RepeatWrapping;
-        texture.wrapT=T.RepeatWrapping;
-
-    }
+const normalData = new Uint8Array(
+    normalSize * normalSize * 4
 );
 
+for(let y=0; y<normalSize; y++){
+
+    for(let x=0; x<normalSize; x++){
+
+        const u=x/normalSize*Math.PI*2;
+        const v=y/normalSize*Math.PI*2;
+
+        const nx =
+            Math.sin(u*3+v*2)*0.18+
+            Math.cos(u*7-v*4)*0.08+
+            Math.sin(v*9)*0.04;
+
+        const ny =
+            Math.cos(v*4-u*2)*0.18+
+            Math.sin(v*6+u*3)*0.08;
+
+        const nz=Math.sqrt(
+            Math.max(0,1-nx*nx-ny*ny)
+        );
+
+        const i=(y*normalSize+x)*4;
+
+        normalData[i]=(nx*0.5+0.5)*255;
+        normalData[i+1]=(ny*0.5+0.5)*255;
+        normalData[i+2]=(nz*0.5+0.5)*255;
+        normalData[i+3]=255;
+
+    }
+}
+
+const waterNormals=new T.DataTexture(
+    normalData,
+    normalSize,
+    normalSize,
+    T.RGBAFormat
+);
+
+waterNormals.wrapS=T.RepeatWrapping;
+waterNormals.wrapT=T.RepeatWrapping;
+
+waterNormals.minFilter=T.LinearFilter;
+waterNormals.magFilter=T.LinearFilter;
+
+waterNormals.needsUpdate=true;
 // Surface réfléchissante
 
 const water=new Water(
