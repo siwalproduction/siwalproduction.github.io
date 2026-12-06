@@ -397,9 +397,9 @@ const water=new Water(
             -.8,.18,-.6
         ).normalize(),
 
-        sunColor:0xffcc85,
+        sunColor:0x998875,
 
-        waterColor:0x284b32,
+        waterColor:0x354533,
 
         distortionScale:0.8,
 
@@ -422,7 +422,13 @@ water.material.uniforms.size.value=2.5;
 // Conservation de l'animation existante
 
 const waterUniforms=water.material.uniforms;
+water.material.fragmentShader =
+    water.material.fragmentShader.replace(
+        'mix( scatter, reflectionSample, reflectance )',
+        'mix( scatter, reflectionSample, reflectance * 0.15 )'
+    );
 
+water.material.needsUpdate = true;
 scene.add(water);
 
 // PIERRES AUTOUR DE L'EAU
