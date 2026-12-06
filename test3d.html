@@ -477,7 +477,115 @@ for(let i=0;i<180;i++){
 
     scene.add(pebble);
 }
+const oldPondRocks = [];
 
+const {GLTFLoader:RockLoader} = await import(
+    'three/addons/loaders/GLTFLoader.js'
+);
+
+new RockLoader().load(
+    'rocks/rock_moss_set_01_2k.gltf',
+
+    function(gltf){
+
+        const rockModels = [];
+
+        gltf.scene.updateMatrixWorld(true);
+
+        gltf.scene.traverse(function(obj){
+
+            if(obj.isMesh){
+
+                const geo = obj.geometry.clone();
+
+                geo.applyMatrix4(obj.matrixWorld);
+                geo.computeBoundingBox();
+
+                const box = geo.boundingBox;
+                const center = box.getCenter(
+                    new T.Vector3()
+                );
+
+                const size = box.getSize(
+                    new T.Vector3()
+                );
+
+                geo.translate(
+                    -center.x,
+                    -box.min.y,
+                    -center.z
+                );
+
+                const maxSize = Math.max(
+                    size.x,size.y,size.z
+                );
+
+                if(maxSize > 0){
+
+                    geo.scale(
+                        1/maxSize,
+                        1/maxSize,
+                        1/maxSize
+                    );
+
+                    rockModels.push(
+                        new T.Mesh(geo,obj.material)
+                    );
+                }
+            }
+        });
+
+        if(!rockModels.length) return;
+
+        for(let i=0;i<44;i++){
+
+            const a=i/44*Math.PI*2;
+
+            if(Math.sin(a*3+0.7) > 0.65)
+                continue;
+
+            const rock=rockModels[
+                Math.floor(
+                    Math.random()*rockModels.length
+                )
+            ].clone();
+
+            const radius=
+                1+Math.sin(a*5)*0.05+
+                (Math.random()-0.5)*0.12;
+
+            rock.position.set(
+                Math.cos(a)*3.7*radius,
+                -0.08-Math.random()*0.04,
+                -1+Math.sin(a)*2.85*radius
+            );
+
+            const s=0.35+Math.random()*0.65;
+
+            rock.scale.setScalar(s);
+
+            rock.rotation.y=Math.random()*6.28;
+            rock.rotation.x=(Math.random()-0.5)*0.2;
+            rock.rotation.z=(Math.random()-0.5)*0.2;
+
+            rock.castShadow=true;
+            rock.receiveShadow=true;
+
+            scene.add(rock);
+        }
+
+        oldPondRocks.forEach(function(rock){
+            rock.visible=false;
+        });
+
+    },
+
+    undefined,
+
+    function(error){
+        console.error('Erreur rochers',error);
+    }
+);
 // PIERRES AUTOUR DE L'EAU
 
 for(let i=0;i<36;i++){
@@ -494,7 +602,7 @@ Math.cos(a)*3.7,
 
 r.scale.set(1.3,.45,.8);
 r.rotation.y=rand()*6.28;
-
+oldPondRocks.push(r);
 }
 
 // PIERRE POUR S'ASSEOIR
