@@ -556,74 +556,136 @@ flowers[i%3]
 
 const vertices=[];
 const grassColors=[];
+const grassIndices=[];
 
-for(let i=0;i<17000;i++){
+for(let i=0;i<24000;i++){
 
-let x=(rand()-.5)*22;
-let z=(rand()-.5)*22;
+    const x=(rand()-.5)*22;
+    const z=(rand()-.5)*22;
 
-if(x*x/16+(z+1)*(z+1)/10<1)continue;
+    // Préserver la source d'eau
 
-let path=Math.abs(
-x-Math.sin(z*.4)*1.3
-)<.65;
+    if(x*x/16+(z+1)*(z+1)/10<1)continue;
 
-if(path&&rand()<.85)continue;
+    // Préserver le chemin
 
-let h=.12+rand()*.5;
-let w=.025+rand()*.04;
+    const path=Math.abs(
+        x-Math.sin(z*.4)*1.3
+    )<.65;
 
-vertices.push(
-x-w,0,z,
-x+w,0,z,
-x+(rand()-.5)*.13,h,z+.04
-);
+    if(path&&rand()<.85)continue;
 
-const col=new T.Color().setHSL(
-.22+rand()*.065,
-.54+rand()*.15,
-.16+rand()*.24
-);
+    // Variations naturelles
 
-for(let j=0;j<3;j++){
-grassColors.push(col.r,col.g,col.b);
+    const density=
+    .5+.5*Math.sin(x*.9)*Math.cos(z*.8);
+
+    if(rand()<.25*(1-density))continue;
+
+    const h=.09+rand()*.38+density*.12;
+    const w=.008+rand()*.014;
+
+    const angle=rand()*Math.PI*2;
+
+    const dx=Math.cos(angle);
+    const dz=Math.sin(angle);
+
+    const bend=h*(.15+rand()*.5);
+
+    const bx=-dz*bend;
+    const bz=dx*bend;
+
+    const base=vertices.length/3;
+
+    vertices.push(
+
+        x-dx*w,0,z-dz*w,
+
+        x+dx*w,0,z+dz*w,
+
+        x+bx*.25-dx*w*.65,
+        h*.55,
+        z+bz*.25-dz*w*.65,
+
+        x+bx*.25+dx*w*.65,
+        h*.55,
+        z+bz*.25+dz*w*.65,
+
+        x+bx,h,z+bz
+
+    );
+
+    grassIndices.push(
+        base,base+1,base+2,
+        base+1,base+3,base+2,
+        base+2,base+3,base+4
+    );
+
+    const hue=.245+rand()*.075;
+
+    const saturation=.48+rand()*.24;
+
+    const light=.18+rand()*.16;
+
+    const root=new T.Color().setHSL(
+        hue,saturation,light*.55
+    );
+
+    const middle=new T.Color().setHSL(
+        hue,saturation,light
+    );
+
+    const tip=new T.Color().setHSL(
+        hue-.025,saturation*.85,
+        Math.min(.52,light*1.4)
+    );
+
+    for(const c of [
+        root,root,middle,middle,tip
+    ]){
+
+        grassColors.push(c.r,c.g,c.b);
+
+    }
+
 }
-
-}
-
-// Copie sans dépassement de pile
 
 const original=new Float32Array(vertices);
 
 const grassGeo=new T.BufferGeometry();
 
 grassGeo.setAttribute(
-'position',
-new T.Float32BufferAttribute(vertices,3)
+    'position',
+    new T.Float32BufferAttribute(vertices,3)
 );
 
 grassGeo.setAttribute(
-'color',
-new T.Float32BufferAttribute(grassColors,3)
+    'color',
+    new T.Float32BufferAttribute(grassColors,3)
 );
+
+grassGeo.setIndex(grassIndices);
 
 grassGeo.computeVertexNormals();
 
 const grass=new T.Mesh(
-grassGeo,
-new T.MeshStandardMaterial({
-vertexColors:true,
-side:T.DoubleSide,
-roughness:1
-})
+    grassGeo,
+    new T.MeshStandardMaterial({
+        vertexColors:true,
+        side:T.DoubleSide,
+        roughness:.95
+    })
 );
 
 grass.receiveShadow=true;
+
+grass.frustumCulled=false;
+
 scene.add(grass);
 
 const gp=grassGeo.attributes.position;
-gp.setUsage(T.DynamicDrawUsage);
 
+gp.setUsage(T.DynamicDrawUsage);
 // NÉNUPHARS
 
 const lilies=[];
@@ -1524,29 +1586,43 @@ seated?'SE LEVER':"S'ASSEOIR";
 
 // HERBE
 
-for(let i=0;i<gp.count;i+=3){
+for(let i=0;i<gp.count;i+=5){
 
-let k=(i+2)*3;
+    const k=i*3;
 
-let x=original[k];
-let y=original[k+1];
-let z=original[k+2];
+    const x=(original[k]+original[k+3])*.5;
+    const z=(original[k+2]+original[k+5])*.5;
 
-let ax=x-p.x;
-let az=z-p.z;
+    const ax=x-p.x;
+    const az=z-p.z;
 
-let d=Math.hypot(ax,az);
+    const d=Math.hypot(ax,az);
+    const reaction=Math.max(0,1-d/1.2);
 
-let reaction=Math.max(0,1-d/1.2);
+    const windX=
+    Math.sin(time*1.35+x*.65+z*.45)*.075+
+    Math.sin(time*.6+z*.3)*.045;
 
-gp.setXYZ(
-i+2,
-x+Math.sin(time*1.6+x*.5+z*.4)*y*.2+
-ax*reaction*.8,
-y*(1-reaction*.5),
-z+Math.cos(time*1.1+x*.4)*y*.1+
-az*reaction*.8
-);
+    const windZ=
+    Math.cos(time*.95+x*.35)*.055;
+
+    for(let j=0;j<5;j++){
+
+        const n=(i+j)*3;
+        const y=original[n+1];
+
+        const strength=j<2?0:j<4?.35:1;
+
+        gp.setXYZ(
+            i+j,
+            original[n]+
+            (windX+ax*reaction*.65)*strength,
+            y*(1-reaction*.55*strength),
+            original[n+2]+
+            (windZ+az*reaction*.65)*strength
+        );
+
+    }
 
 }
 
