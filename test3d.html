@@ -132,36 +132,34 @@ return o;
 
 // CIEL
 
-const sky=new T.Mesh(
-new T.SphereGeometry(120,48,32),
-new T.ShaderMaterial({
-side:T.BackSide,
-depthWrite:false,
-vertexShader:`
-varying vec3 v;
-void main(){
-v=position;
-gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-}`,
-fragmentShader:`
-varying vec3 v;
-void main(){
+// CIEL ATMOSPHERIQUE
 
-float h=normalize(v).y;
-
-vec3 c=mix(
-vec3(.96,.43,.20),
-vec3(.31,.24,.43),
-smoothstep(-.03,.23,h)
+const {Sky}=await import(
+    'three/addons/objects/Sky.js'
 );
 
-c=mix(c,vec3(.025,.065,.19),
-smoothstep(.17,.65,h));
+const sky=new Sky();
 
-gl_FragColor=vec4(c,1.);
+sky.scale.setScalar(450000);
+sky.frustumCulled=false;
 
-}`
-})
+const skyUniforms=sky.material.uniforms;
+
+skyUniforms.turbidity.value=5;
+skyUniforms.rayleigh.value=2.5;
+skyUniforms.mieCoefficient.value=0.008;
+skyUniforms.mieDirectionalG.value=0.85;
+
+const skySunDirection=new T.Vector3();
+
+skySunDirection.setFromSphericalCoords(
+    1,
+    T.MathUtils.degToRad(90-4),
+    T.MathUtils.degToRad(180)
+);
+
+skyUniforms.sunPosition.value.copy(
+    skySunDirection
 );
 
 scene.add(sky);
