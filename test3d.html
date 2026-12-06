@@ -772,24 +772,7 @@ new RockLoader().load(
         console.error('Erreur rochers',error);
     }
 );
-// PIERRES AUTOUR DE L'EAU
 
-for(let i=0;i<36;i++){
-
-let a=i/36*Math.PI*2;
-
-let r=mesh(
-new T.IcosahedronGeometry(.3+rand()*.35,2),
-stone,
-Math.cos(a)*3.7,
-.12,
--1+Math.sin(a)*2.85
-);
-
-r.scale.set(1.3,.45,.8);
-r.rotation.y=rand()*6.28;
-oldPondRocks.push(r);
-}
 
 // PIERRE POUR S'ASSEOIR
 
