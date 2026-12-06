@@ -899,7 +899,7 @@ import('three/addons/loaders/GLTFLoader.js')
 
         const model = gltf.scene;
 
-        model.scale.setScalar(1.15);
+        model.scale.set(1.45,1.25,1.30);
 
         model.traverse(obj => {
             if(obj.isMesh){
