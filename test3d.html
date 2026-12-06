@@ -466,30 +466,9 @@ tree(-6.2,2,5.2,true);
 // BUISSONS IRRÉGULIERS
 
 function shrub(x,z,height,width){
-
-obstacles.push({x,z,r:width*.65});
-
-for(let i=0;i<8;i++){
-
-const o=mesh(
-new T.IcosahedronGeometry(
-.4+rand()*.45,2
-),
-leafMats[Math.floor(rand()*4)],
-x+(rand()-.5)*width,
-height*.35+rand()*height*.3,
-z+(rand()-.5)*width
-);
-
-o.scale.set(
-width*.7,
-height*.7,
-width*.7
-);
-
+    obstacles.push({x,z,r:width*.65});
 }
 
-}
 
 shrub(-8,6,1.25,2);
 shrub(-8,0,1.6,2.2);
