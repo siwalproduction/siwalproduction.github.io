@@ -175,48 +175,63 @@ scene.add(sky);
 
 // NUAGES VOLUMETRIQUES
 
-const clouds=[];
+const clouds = [];
 
-const volumeMaterial=new T.ShaderMaterial({
+const volumeMaterial = new T.ShaderMaterial({
 
-    transparent:true,
-    depthWrite:false,
-    side:T.BackSide,
+    transparent: true,
+    depthWrite: false,
+    side: T.BackSide,
 
-    uniforms:{
-        cloudSeed:{value:0}
+    uniforms: {
+        cloudSeed: { value: 0 }
     },
 
-    vertexShader:`
+    vertexShader: `
         varying vec3 vPos;
+        varying vec3 vOrigin;
 
-        void main(){
-            vPos=position;
+        void main() {
 
-            gl_Position=
-                projectionMatrix*
-                modelViewMatrix*
-                vec4(position,1.0);
+            vPos = position;
+
+            vec3 tr = modelViewMatrix[3].xyz;
+            vec3 ax = modelViewMatrix[0].xyz;
+            vec3 ay = modelViewMatrix[1].xyz;
+            vec3 az = modelViewMatrix[2].xyz;
+
+            vOrigin = -vec3(
+                dot(tr, ax) / dot(ax, ax),
+                dot(tr, ay) / dot(ay, ay),
+                dot(tr, az) / dot(az, az)
+            );
+
+            gl_Position =
+                projectionMatrix *
+                modelViewMatrix *
+                vec4(position, 1.0);
         }
     `,
 
-    fragmentShader:`
+    fragmentShader: `
+
         varying vec3 vPos;
+        varying vec3 vOrigin;
+
         uniform float cloudSeed;
 
-        float hash(vec3 p){
-            return fract(
-                sin(dot(p,vec3(
-                    127.1,311.7,74.7
-                )))*43758.5453
-            );
+        float hash(vec3 p) {
+            return fract(sin(dot(p,
+                vec3(127.1,311.7,74.7)))
+                *43758.5453);
         }
 
-        float noise3(vec3 p){
+        float noise3(vec3 p) {
 
-            vec3 i=floor(p);
-            vec3 f=fract(p);
-            f=f*f*(3.0-2.0*f);
+            vec3 i = floor(p);
+            vec3 f = fract(p);
+
+            f = f*f*(3.0-2.0*f);
 
             return mix(
                 mix(
@@ -237,72 +252,91 @@ const volumeMaterial=new T.ShaderMaterial({
             );
         }
 
-        float density(vec3 p){
+        float density(vec3 p) {
 
-            float shape=1.0-length(p*2.0);
+            float envelope = 1.0 -
+                smoothstep(0.45,0.98,
+                length(p*2.0));
 
-            vec3 q=p*5.0+cloudSeed;
+            vec3 q = p*6.0 + vec3(cloudSeed);
 
-            float n=noise3(q)*0.55
-                +noise3(q*2.0)*0.28
-                +noise3(q*4.0)*0.17;
+            float n =
+                noise3(q)*0.55 +
+                noise3(q*2.1)*0.28 +
+                noise3(q*4.3)*0.17;
 
-            return smoothstep(
-                0.08,0.45,
-                shape+n*0.85-0.45
-            );
+            return envelope *
+                smoothstep(0.25,0.70,n);
         }
 
-        void main(){
+        void main() {
 
-            vec3 ray=normalize(
-                (viewMatrix*vec4(
-                    cameraPosition,1.0
-                )).xyz
+            vec3 ro = vOrigin;
+            vec3 rd = normalize(vPos-ro);
+
+            vec3 invDir = 1.0 / (
+                sign(rd+vec3(0.000001)) *
+                max(abs(rd),vec3(0.000001))
             );
 
-            vec3 direction=normalize(
-                vPos
+            vec3 t0 = (-0.5-ro)*invDir;
+            vec3 t1 = ( 0.5-ro)*invDir;
+
+            vec3 mn = min(t0,t1);
+            vec3 mx = max(t0,t1);
+
+            float start = max(
+                max(mn.x,mn.y),mn.z
             );
 
-            vec4 result=vec4(0.0);
+            float end = min(
+                min(mx.x,mx.y),mx.z
+            );
 
-            for(int i=0;i<40;i++){
+            start = max(start,0.0);
 
-                float t=float(i)/39.0;
+            if(end <= start) discard;
 
-                vec3 p=vPos-direction*t*1.6;
+            float stepSize = (end-start)/40.0;
 
-                float d=density(p);
+            vec4 result = vec4(0.0);
 
-                float shade=clamp(
-                    0.55+
+            for(int i=0;i<40;i++) {
+
+                vec3 p = ro + rd *
+                    (start+(float(i)+0.5)*stepSize);
+
+                float d = density(p);
+
+                float light = clamp(
+                    0.45 +
                     (d-density(
-                        p+vec3(-0.06,0.08,-0.04)
-                    ))*2.0,
+                        p+vec3(-0.08,0.12,-0.05)
+                    ))*2.5,
                     0.0,1.0
                 );
 
-                vec3 color=mix(
-                    vec3(0.16,0.20,0.25),
-                    vec3(0.85,0.70,0.48),
-                    shade
+                vec3 color = mix(
+                    vec3(0.16,0.19,0.24),
+                    vec3(0.78,0.65,0.49),
+                    light
                 );
 
-                float a=d*0.10;
+                float alpha =
+                    1.0-exp(-d*4.0*stepSize);
 
-                result.rgb+=
-                    (1.0-result.a)*color*a;
+                result.rgb +=
+                    (1.0-result.a)*color*alpha;
 
-                result.a+=
-                    (1.0-result.a)*a;
+                result.a +=
+                    (1.0-result.a)*alpha;
 
-                if(result.a>0.96)break;
+                if(result.a>0.98) break;
             }
 
-            if(result.a<0.015)discard;
+            if(result.a<0.005) discard;
 
-            gl_FragColor=vec4(
+            gl_FragColor = vec4(
                 result.rgb/max(result.a,0.001),
                 result.a
             );
@@ -314,10 +348,11 @@ const volumeMaterial=new T.ShaderMaterial({
 
 for(let i=0;i<5;i++){
 
-    const mat=volumeMaterial.clone();
-    mat.uniforms.cloudSeed.value=rand()*100;
+    const mat = volumeMaterial.clone();
 
-    const c=new T.Mesh(
+    mat.uniforms.cloudSeed.value = rand()*100;
+
+    const c = new T.Mesh(
         new T.BoxGeometry(1,1,1),
         mat
     );
@@ -337,6 +372,7 @@ for(let i=0;i<5;i++){
     scene.add(c);
     clouds.push(c);
 }
+
 
 // LUMIÈRE
 
