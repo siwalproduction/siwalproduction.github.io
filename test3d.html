@@ -504,7 +504,9 @@ grassColors.push(color.r,color.g,color.b);
 
 }
 
-original.push(...vertices);
+for (let i = 0; i < vertices.length; i++) {
+  original.push(vertices[i]);
+}
 
 const grassGeo=new T.BufferGeometry();
 
