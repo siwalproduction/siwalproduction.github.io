@@ -403,7 +403,7 @@ const water=new Water(
 
         distortionScale:0.8,
 
-        alpha:1.0,
+        alpha:1.65,
 
         fog:!!scene.fog
 
@@ -429,7 +429,54 @@ water.material.fragmentShader =
     );
 
 water.material.needsUpdate = true;
+  water.material.transparent = true;
+water.material.depthWrite = false;
 scene.add(water);
+  // FOND NATUREL DU BASSIN
+
+const pondBottom = new T.Mesh(
+    new T.ShapeGeometry(pondShape,96),
+    new T.MeshStandardMaterial({
+        color:0x454333,
+        roughness:1
+    })
+);
+
+pondBottom.rotation.x=-Math.PI/2;
+pondBottom.position.set(0,0.012,-1);
+
+scene.add(pondBottom);
+
+// PETITS GALETS IMMERGÉS
+
+for(let i=0;i<180;i++){
+
+    const a=Math.random()*Math.PI*2;
+    const d=Math.sqrt(Math.random());
+
+    const x=Math.cos(a)*3.1*d;
+    const z=Math.sin(a)*2.1*d-1;
+
+    const pebble=new T.Mesh(
+        new T.IcosahedronGeometry(
+            0.06+Math.random()*0.14,1
+        ),
+        new T.MeshStandardMaterial({
+            color:new T.Color().setHSL(
+                0.10+Math.random()*0.08,
+                0.12+Math.random()*0.15,
+                0.15+Math.random()*0.20
+            ),
+            roughness:0.95
+        })
+    );
+
+    pebble.scale.set(1.2,0.25,0.85);
+    pebble.position.set(x,0.008,z);
+    pebble.rotation.y=Math.random()*6.28;
+
+    scene.add(pebble);
+}
 
 // PIERRES AUTOUR DE L'EAU
 
