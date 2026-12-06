@@ -1407,7 +1407,70 @@ import('three/addons/loaders/GLTFLoader.js')
 }).catch(error => {
   console.warn('Chargement chênes :', error);
 });
+// ALOCASIAS - GRANDES FEUILLES
 
+import('three/addons/loaders/GLTFLoader.js')
+.then(({GLTFLoader}) => {
+
+    const loader = new GLTFLoader();
+
+    loader.load('alocasia.glb', function(gltf){
+
+        const model = gltf.scene;
+
+        model.updateMatrixWorld(true);
+
+        const bounds = new T.Box3().setFromObject(model);
+        const size = bounds.getSize(new T.Vector3());
+        const center = bounds.getCenter(new T.Vector3());
+
+        if(size.y <= 0) return;
+
+        const positions = [
+            [-5.8, 3.5, 1.4],
+            [-7.2, 3.2, 1.1],
+            [-8.2, 4.5, 1.6],
+            [-6.5, 5.2, 0.8],
+            [5.5, 4.8, 1.3],
+            [7.2, 5.8, 1.6],
+            [8.2, 7.2, 1.1],
+            [7.5, -3.8, 1.4],
+            [8.5, -5.2, 0.9],
+            [-5.5, -7.2, 1.2],
+            [-7.5, -8.2, 1.5],
+            [-4.5, -8.5, 0.8]
+        ];
+
+        positions.forEach(([x,z,height]) => {
+
+            const plant = model.clone(true);
+            const group = new T.Group();
+
+            plant.position.x -= center.x;
+            plant.position.y -= bounds.min.y;
+            plant.position.z -= center.z;
+
+            plant.traverse(obj => {
+                if(obj.isMesh){
+                    obj.castShadow = true;
+                    obj.receiveShadow = true;
+                }
+            });
+
+            group.add(plant);
+            group.scale.setScalar(height / size.y);
+            group.position.set(x,0,z);
+            group.rotation.y = Math.random()*Math.PI*2;
+
+            scene.add(group);
+
+        });
+
+    }, undefined, error => {
+        console.warn('Alocasias :',error);
+    });
+
+}).catch(console.error);
 // ANIMATION GÉNÉRALE
 
 const clock=new T.Clock();
