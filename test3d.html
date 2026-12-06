@@ -325,206 +325,63 @@ pondShape.absellipse(
 0,0,3.5,2.65,0,Math.PI*2,false,0
 );
 
-const waterUniforms={
-    time:{value:0}
-};
+const {Water}=await import(
+    'three/addons/objects/Water.js'
+);
 
-const water=new T.Mesh(
+// Texture des micro-ondulations
+
+const waterNormals=new T.TextureLoader().load(
+    'https://cdn.jsdelivr.net/npm/three@0.160.1/examples/textures/waternormals.jpg',
+    function(texture){
+
+        texture.wrapS=T.RepeatWrapping;
+        texture.wrapT=T.RepeatWrapping;
+
+    }
+);
+
+// Surface réfléchissante
+
+const water=new Water(
 
     new T.ShapeGeometry(pondShape,96),
 
-    new T.ShaderMaterial({
+    {
+        textureWidth:512,
+        textureHeight:512,
 
-        uniforms:waterUniforms,
-        transparent:true,
-        depthWrite:false,
+        waterNormals:waterNormals,
 
-        vertexShader:`
+        sunDirection:new T.Vector3(
+            -.8,.18,-.6
+        ).normalize(),
 
-        varying vec2 v;
-        varying vec3 worldPos;
+        sunColor:0xffcc85,
 
-        void main(){
+        waterColor:0x284b32,
 
-            v=position.xy;
+        distortionScale:1.8,
 
-            worldPos=(
-                modelMatrix*vec4(position,1.0)
-            ).xyz;
+        alpha:1.0,
 
-            gl_Position=
-                projectionMatrix*
-                modelViewMatrix*
-                vec4(position,1.0);
+        fog:!!scene.fog
 
-        }
-        `,
-
-        fragmentShader:`
-
-        uniform float time;
-
-        varying vec2 v;
-        varying vec3 worldPos;
-
-        float surface(vec2 p){
-
-            float h=0.0;
-
-            h+=sin(
-                p.x*5.0+p.y*2.7-time*.8
-            )*.012;
-
-            h+=sin(
-                p.x*3.0-p.y*7.0+time*.6
-            )*.008;
-
-            h+=sin(
-                p.x*16.0+p.y*11.0-time*1.2
-            )*.0025;
-
-            h+=sin(
-                p.x*29.0-p.y*23.0+time*.9
-            )*.001;
-
-            for(int i=0;i<4;i++){
-
-                float fi=float(i);
-
-                vec2 center=vec2(
-                    sin(fi*2.7)*2.3,
-                    cos(fi*3.1)*1.6
-                );
-
-                float d=length(p-center);
-
-                float age=mod(
-                    time+fi*3.4,12.0
-                );
-
-                float radius=age*.35;
-
-                float ring=d-radius;
-
-                float envelope=
-                    exp(-ring*ring*18.0)*
-                    exp(-age*.22)*
-                    smoothstep(0.0,.5,age)*
-                    (1.0-smoothstep(10.0,12.0,age));
-
-                h+=sin(ring*30.0)*
-                    envelope*.012;
-
-            }
-
-            return h;
-
-        }
-
-        void main(){
-
-            float e=.015;
-
-            float dx=(
-                surface(v+vec2(e,0.0))-
-                surface(v-vec2(e,0.0))
-            )/(2.0*e);
-
-            float dz=(
-                surface(v+vec2(0.0,e))-
-                surface(v-vec2(0.0,e))
-            )/(2.0*e);
-
-            vec3 N=normalize(
-                vec3(-dx,1.0,dz)
-            );
-
-            vec3 V=normalize(
-                cameraPosition-worldPos
-            );
-
-            vec3 R=reflect(-V,N);
-
-            float fresnel=pow(
-                1.0-clamp(dot(N,V),0.0,1.0),
-                3.0
-            );
-
-            float edge=clamp(
-                length(v/vec2(3.8,2.9)),
-                0.0,1.0
-            );
-
-            vec3 deep=vec3(
-                .025,.085,.065
-            );
-
-            vec3 shallow=vec3(
-                .13,.25,.115
-            );
-
-            vec3 color=mix(
-                deep,shallow,
-                pow(edge,2.0)
-            );
-
-            vec3 sky=mix(
-                vec3(.75,.39,.19),
-                vec3(.065,.12,.27),
-                smoothstep(0.0,.8,R.y)
-            );
-
-            color=mix(
-                color,sky,fresnel*.85
-            );
-
-            vec3 sun=normalize(
-                vec3(-.8,.18,-.6)
-            );
-
-            float reflection=pow(
-                max(dot(R,sun),0.0),
-                85.0
-            );
-
-            float halo=pow(
-                max(dot(R,sun),0.0),
-                12.0
-            );
-
-            color+=vec3(
-                1.0,.72,.32
-            )*reflection*1.3;
-
-            color+=vec3(
-                .45,.26,.08
-            )*halo*.25;
-
-            float textureLight=
-                surface(v)*4.0;
-
-            color+=textureLight*
-                vec3(.32,.45,.25);
-
-            float opacity=mix(
-                .68,.98,fresnel
-            );
-
-            gl_FragColor=vec4(
-                max(color,vec3(0.0)),
-                opacity
-            );
-
-        }
-        `
-
-    })
+    }
 
 );
 
 water.rotation.x=-Math.PI/2;
 
 water.position.set(0,.035,-1);
+
+// Taille des ondulations
+
+water.material.uniforms.size.value=2.5;
+
+// Conservation de l'animation existante
+
+const waterUniforms=water.material.uniforms;
 
 scene.add(water);
 
