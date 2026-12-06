@@ -97,6 +97,26 @@ renderer.toneMapping=T.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.2;
 
 document.body.prepend(renderer.domElement);
+const loadingScreen = document.createElement('div');
+
+loadingScreen.style.cssText = `
+position:fixed;
+inset:0;
+background:#000;
+z-index:99999;
+display:flex;
+align-items:center;
+justify-content:center;
+color:#fff;
+font-family:Arial,sans-serif;
+font-size:18px;
+letter-spacing:8px;
+transition:opacity 1.5s ease;
+`;
+
+loadingScreen.textContent = 'SIWAL';
+
+document.body.appendChild(loadingScreen);
 
 const rand=()=>Math.random();
 const obstacles=[];
