@@ -1596,35 +1596,41 @@ Math.hypot(x-o.x,z-o.z)<o.r+.35
 
 const loader = new T.TextureLoader();
 
-function applyTexture(file, mat, repeatX, repeatY) {
+async function applyTexture(file, mat, repeatX, repeatY) {
 
-  loader.load(file, texture => {
+    try {
 
-    texture.colorSpace = T.SRGBColorSpace;
-    texture.wrapS = T.RepeatWrapping;
-    texture.wrapT = T.RepeatWrapping;
-    texture.repeat.set(repeatX, repeatY);
+        const texture = await loader.loadAsync(file);
 
-    texture.anisotropy = Math.min(
-      8,
-      renderer.capabilities.getMaxAnisotropy()
-    );
+        texture.colorSpace = T.SRGBColorSpace;
+        texture.wrapS = T.RepeatWrapping;
+        texture.wrapT = T.RepeatWrapping;
+        texture.repeat.set(repeatX, repeatY);
 
-    mat.color.set(0xffffff);
-    mat.map = texture;
-    mat.bumpMap = texture;
-    mat.bumpScale = 0.08;
-    mat.roughness = 0.95;
-    mat.needsUpdate = true;
+        texture.anisotropy = Math.min(
+            8,
+            renderer.capabilities.getMaxAnisotropy()
+        );
 
-  }, undefined, () => {
-    console.warn('Texture indisponible : ' + file);
-  });
+        mat.color.set(0xffffff);
+        mat.map = texture;
+        mat.bumpMap = texture;
+        mat.bumpScale = 0.08;
+        mat.roughness = 0.95;
+        mat.needsUpdate = true;
 
+    } catch(error) {
+
+        console.warn('Texture indisponible : ' + file, error);
+
+    }
 }
 
-applyTexture('pierre.jpg', stone, 1, 1);
-applyTexture('sol.jpg', earth, 12, 12);
+await Promise.all([
+    applyTexture('pierre.jpg', stone, 1, 1),
+    applyTexture('sol.jpg', earth, 12, 12)
+]);
+
 // FOUGÈRES RÉALISTES 3D
 
 import('three/addons/loaders/GLTFLoader.js')
