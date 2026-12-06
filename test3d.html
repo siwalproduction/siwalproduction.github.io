@@ -336,12 +336,11 @@ const water=new T.Mesh(
     new T.ShaderMaterial({
 
         uniforms:waterUniforms,
-
         transparent:true,
         depthWrite:false,
 
         vertexShader:`
-        
+
         varying vec2 v;
         varying vec3 worldPos;
 
@@ -368,94 +367,152 @@ const water=new T.Mesh(
         varying vec2 v;
         varying vec3 worldPos;
 
+        float surface(vec2 p){
+
+            float h=0.0;
+
+            h+=sin(
+                p.x*5.0+p.y*2.7-time*.8
+            )*.012;
+
+            h+=sin(
+                p.x*3.0-p.y*7.0+time*.6
+            )*.008;
+
+            h+=sin(
+                p.x*16.0+p.y*11.0-time*1.2
+            )*.0025;
+
+            h+=sin(
+                p.x*29.0-p.y*23.0+time*.9
+            )*.001;
+
+            for(int i=0;i<4;i++){
+
+                float fi=float(i);
+
+                vec2 center=vec2(
+                    sin(fi*2.7)*2.3,
+                    cos(fi*3.1)*1.6
+                );
+
+                float d=length(p-center);
+
+                float age=mod(
+                    time+fi*3.4,12.0
+                );
+
+                float radius=age*.35;
+
+                float ring=d-radius;
+
+                float envelope=
+                    exp(-ring*ring*18.0)*
+                    exp(-age*.22)*
+                    smoothstep(0.0,.5,age)*
+                    (1.0-smoothstep(10.0,12.0,age));
+
+                h+=sin(ring*30.0)*
+                    envelope*.012;
+
+            }
+
+            return h;
+
+        }
+
         void main(){
 
-            float a=sin(
-                v.x*8.0+v.y*3.0+time*.65
-            );
+            float e=.015;
 
-            float b=sin(
-                v.y*12.0-v.x*4.0-time*.45
-            );
+            float dx=(
+                surface(v+vec2(e,0.0))-
+                surface(v-vec2(e,0.0))
+            )/(2.0*e);
 
-            float c=sin(
-                v.x*21.0+v.y*17.0+time*.3
-            );
+            float dz=(
+                surface(v+vec2(0.0,e))-
+                surface(v-vec2(0.0,e))
+            )/(2.0*e);
 
-            vec3 N=normalize(vec3(
-                a*.045+c*.012,
-                1.0,
-                b*.035
-            ));
+            vec3 N=normalize(
+                vec3(-dx,1.0,dz)
+            );
 
             vec3 V=normalize(
                 cameraPosition-worldPos
             );
+
+            vec3 R=reflect(-V,N);
 
             float fresnel=pow(
                 1.0-clamp(dot(N,V),0.0,1.0),
                 3.0
             );
 
-            vec3 R=reflect(-V,N);
-
-            vec3 deepWater=vec3(
-                .025,.10,.075
+            float edge=clamp(
+                length(v/vec2(3.8,2.9)),
+                0.0,1.0
             );
 
-            vec3 shallowWater=vec3(
-                .09,.23,.14
+            vec3 deep=vec3(
+                .025,.085,.065
             );
 
-            float variation=
-                .5+.5*sin(v.x*1.3+v.y*.9);
+            vec3 shallow=vec3(
+                .13,.25,.115
+            );
 
             vec3 color=mix(
-                deepWater,
-                shallowWater,
-                variation
+                deep,shallow,
+                pow(edge,2.0)
             );
 
-            vec3 skyColor=mix(
-                vec3(.62,.35,.20),
-                vec3(.075,.13,.29),
+            vec3 sky=mix(
+                vec3(.75,.39,.19),
+                vec3(.065,.12,.27),
                 smoothstep(0.0,.8,R.y)
             );
 
             color=mix(
-                color,
-                skyColor,
-                fresnel*.8
+                color,sky,fresnel*.85
             );
 
-            vec3 sunDirection=normalize(
+            vec3 sun=normalize(
                 vec3(-.8,.18,-.6)
             );
 
-            float sunlight=pow(
-                max(dot(R,sunDirection),0.0),
-                75.0
+            float reflection=pow(
+                max(dot(R,sun),0.0),
+                85.0
+            );
+
+            float halo=pow(
+                max(dot(R,sun),0.0),
+                12.0
             );
 
             color+=vec3(
-                1.0,.66,.25
-            )*sunlight*.85;
-
-            float shimmer=pow(
-                max(0.0,(a+b+c)/3.0),
-                7.0
-            );
+                1.0,.72,.32
+            )*reflection*1.3;
 
             color+=vec3(
-                .17,.23,.13
-            )*shimmer*.22;
+                .45,.26,.08
+            )*halo*.25;
+
+            float textureLight=
+                surface(v)*4.0;
+
+            color+=textureLight*
+                vec3(.32,.45,.25);
 
             float opacity=mix(
-                .76,.97,fresnel
+                .68,.98,fresnel
             );
 
             gl_FragColor=vec4(
-                color,opacity
+                max(color,vec3(0.0)),
+                opacity
             );
 
         }
