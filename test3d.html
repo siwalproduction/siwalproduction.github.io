@@ -2310,7 +2310,9 @@ loadingManager.itemEnd('garden-initialization');
 await loadingFinished;
 
 renderer.render(scene, camera);
-
+clouds.forEach(cloud => {
+    cloud.visible = false;
+});
 animate();
 
 requestAnimationFrame(() => {
