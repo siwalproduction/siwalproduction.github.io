@@ -162,9 +162,8 @@ return o;
 // CIEL ATMOSPHERIQUE
 
 const {Sky}=await import(
-    'three/addons/objects/Sky.js'
+    'https://cdn.jsdelivr.net/npm/three@0.185.0/examples/jsm/objects/Sky.js'
 );
-
 const sky=new Sky();
 
 sky.scale.setScalar(450000);
@@ -176,6 +175,11 @@ skyUniforms.turbidity.value=5;
 skyUniforms.rayleigh.value=2.5;
 skyUniforms.mieCoefficient.value=0.008;
 skyUniforms.mieDirectionalG.value=0.85;
+if (skyUniforms.cloudCoverage) {
+    skyUniforms.cloudCoverage.value = 0.55;
+    skyUniforms.cloudDensity.value = 0.30;
+    skyUniforms.cloudElevation.value = 0.65;
+}
 
 const skySunDirection=new T.Vector3();
 
