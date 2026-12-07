@@ -117,6 +117,13 @@ transition:opacity 1.5s ease;
 loadingScreen.textContent = 'SIWAL';
 
 document.body.appendChild(loadingScreen);
+const loadingManager = T.DefaultLoadingManager;
+
+const loadingFinished = new Promise(resolve => {
+    loadingManager.onLoad = resolve;
+});
+
+loadingManager.itemStart('garden-initialization');
 
 const rand=()=>Math.random();
 const obstacles=[];
@@ -689,7 +696,7 @@ const {GLTFLoader:RockLoader} = await import(
     'three/addons/loaders/GLTFLoader.js'
 );
 
-new RockLoader().load(
+new RockLoader(loadingManager).load(
     'rocks/rock_moss_set_01_2k.gltf',
 
     function(gltf){
@@ -1364,10 +1371,10 @@ let bagheeraActions = {};
 let bagheeraCurrent = null;
 let catTime = 0;
 
-import('three/addons/loaders/GLTFLoader.js')
+await import('three/addons/loaders/GLTFLoader.js')
 .then(({GLTFLoader}) => {
 
-    const loader = new GLTFLoader();
+  const loader = new GLTFLoader(loadingManager);
 
     loader.load('bagheera.glb', (gltf) => {
 
@@ -1653,10 +1660,10 @@ await Promise.all([
 
 // FOUGÈRES RÉALISTES 3D
 
-import('three/addons/loaders/GLTFLoader.js')
+await import('three/addons/loaders/GLTFLoader.js')
 .then(({ GLTFLoader }) => {
 
-  const fernLoader = new GLTFLoader();
+const fernLoader = new GLTFLoader(loadingManager);
 
   fernLoader.load(
     'fern/fern_02_2k.gltf',
@@ -1761,10 +1768,10 @@ import('three/addons/loaders/GLTFLoader.js')
 });
   // BUISSONS RÉALISTES 3D
 
-import('three/addons/loaders/GLTFLoader.js')
+await import('three/addons/loaders/GLTFLoader.js')
 .then(({ GLTFLoader }) => {
 
-  const shrubLoader = new GLTFLoader();
+const shrubLoader = new GLTFLoader(loadingManager);
 
   shrubLoader.load(
     'shrub/shrub_01_2k.gltf',
@@ -1863,10 +1870,10 @@ import('three/addons/loaders/GLTFLoader.js')
 });
 // CHÊNES RÉALISTES 3D
 
-import('three/addons/loaders/GLTFLoader.js')
+await import('three/addons/loaders/GLTFLoader.js')
 .then(({ GLTFLoader }) => {
 
-  const oakLoader = new GLTFLoader();
+const oakLoader = new GLTFLoader(loadingManager);
 // ARBRE REFUGE
 
 oakLoader.load('arbre_refuge.glb', function(gltf) {
@@ -1959,10 +1966,10 @@ oakLoader.load('arbre_refuge.glb', function(gltf) {
 });
 // ALOCASIAS - GRANDES FEUILLES
 
-import('three/addons/loaders/GLTFLoader.js')
+await import('three/addons/loaders/GLTFLoader.js')
 .then(({GLTFLoader}) => {
 
-    const loader = new GLTFLoader();
+   const loader = new GLTFLoader(loadingManager);
 
     loader.load('alocasia.glb', function(gltf){
 
@@ -2294,7 +2301,22 @@ for(let i=0;i<40;i++){
     });
 
 }
+loadingManager.itemEnd('garden-initialization');
+
+await loadingFinished;
+
+renderer.render(scene, camera);
+
 animate();
+
+requestAnimationFrame(() => {
+    loadingScreen.style.opacity = '0';
+
+    setTimeout(() => {
+        loadingScreen.remove();
+    }, 1500);
+});
+
 
 }catch(error){
 
